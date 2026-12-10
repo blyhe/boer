@@ -1,6 +1,8 @@
 # 使用与方法说明
 
-与 `SKILL.md` 同版本 1.4.0。`SKILL.md` 是执行时的操作指令，本文件是完整的方法说明，供需要核对流程、字段、限制或自查时查阅。两者规则冲突时以 `SKILL.md` 为准，并同步修订本文件。
+与 `SKILL.md` 同版本 1.5.0。`SKILL.md` 是执行时的操作指令，本文件是完整的方法说明，供需要核对流程、字段、限制或自查时查阅。两者规则冲突时以 `SKILL.md` 为准，并同步修订本文件。
+
+专项工具依赖与适用条件：`check_edit.py` 使用 Python、lxml、PyMuPDF 和 Pillow，可用 `python -m pip install lxml PyMuPDF Pillow` 配置；离线环境缺包时采用已有渲染器分别导出并比较，同时记录替代方法与未检项。`check_points.py` 仅用标准库，适用于无变换的静态 SVG：画布用无单位数值和 viewBox，颜色用十六进制，坐标轴用 line，点用 circle，图例用已声明的 circle/rect 与 text。工具不接受 path、背景矩形或 font-family 等扩展属性；已有图稿超出支持范围时保留原稿和出版格式，改用原绘图程序导出的标记坐标及独立像素抽查，说明核验边界。
 
 ## 1. 适用场景与不适用
 
@@ -62,6 +64,12 @@
 - 检查报告无失败项，`skipped_checks` 已说明。
 - `result.json` 字段齐全、路径可读、状态诚实。
 
+## 原稿与原数据的专项核对
+
+原稿局部编辑：编辑前建立计划，例如 `{"allowed_ids":["caption"],"resolution":[1000,600],"units":"px","regions":[[60,40,320,95]]}`。矩形右、下边不计入；按指定分辨率预留字形和描边边缘。运行 `python check_edit.py original.svg edited.svg plan.json`，保存 stdout JSON。核对受保护元素的顺序、属性、文字和实际像素；只证明该渲染器及指定分辨率下的结果。不要向别人交付猜测的计数，缺原稿无法做这项核验。
+
+线性 XY 散点：用 `python check_points.py --example-mapping` 取得完整示例 JSON，按来源替换主键列、分类列、轴列名、domain、两端 viewBox 坐标、轴题 ID/单位、各组色块与图例 ID、圆点 ID 前缀和坐标容差。`python check_points.py original.csv figure.svg mapping.json` 将每行映射至实际 circle，要求主键唯一，图例色块/文字、单位和坐标逐项对应。重复冲突或缺值先记录在证据表，不能默认选第一行；题面明确允许筛选时，应同时保存原表定位、筛选依据和派生表，再检查派生表。柱形、非线性轴、嵌套变换等不要宣称由该脚本验收。两个核对器均不是科学正确性的替代评委。
+
 ## 关系图：先定语义，再解坐标
 
 `diagram.py` 是标准库编译器。规格示例（虚构演示，不是正式案例）：
@@ -107,5 +115,5 @@
 
 ## 8. 版本与维护
 
-- 当前版本 1.4.0。修订规则时同步更新 `SKILL.md` 与本文件，并重跑一次 `inspect_figure.py` 自检。
+- 当前版本 1.5.0。修订规则时同步更新 `SKILL.md` 与本文件，并重跑一次 `inspect_figure.py` 自检。
 - 依赖：Python 3.10+；SVG 检查仅用标准库；渲染检查需要 PyMuPDF（导入名 `pymupdf` 或 `fitz`）和 Pillow（需支持 `Image.Resampling`）。脚本不联网、不安装依赖、不修改图稿。
